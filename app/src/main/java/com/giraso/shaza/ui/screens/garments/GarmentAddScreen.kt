@@ -141,7 +141,7 @@ fun GarmentAddScreen(
                      
                      if (bitmap != null) {
                          androidx.compose.foundation.Image(
-                             bitmap = androidx.compose.ui.graphics.asImageBitmap(bitmap),
+                             bitmap = bitmap.asImageBitmap(),
                              contentDescription = "Preview",
                              contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                              modifier = Modifier.fillMaxSize()
