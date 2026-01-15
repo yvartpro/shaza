@@ -73,4 +73,14 @@ dependencies {
 
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.io.coil.kt)
+    
+    // CameraX
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    
+    // ML Kit
+    implementation(libs.com.google.mlkit.barcode.scanning)
+    implementation(libs.guava)
 }

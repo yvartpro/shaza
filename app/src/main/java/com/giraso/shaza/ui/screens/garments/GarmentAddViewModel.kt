@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 class GarmentAddViewModel(
+    private val context: android.content.Context,
     private val repository: GarmentRepository,
     private val imageCompressor: ImageCompressor
 ) : ViewModel() {
@@ -24,12 +25,7 @@ class GarmentAddViewModel(
         _state.value = _state.value.copy(id = id)
     }
 
-    fun onScanned(code: String) {
-        // Assume code is UUID or ID.
-        // For new garment, if code is UUID format, we use it as UUID.
-        // If it's short, maybe ID?
-        // User said: "QR code encodes the garment UUID".
-        // So we use it as UUID.
+    fun onUuidChange(code: String) {
         _state.value = _state.value.copy(uuid = code)
     }
 
@@ -38,11 +34,6 @@ class GarmentAddViewModel(
             try {
                 _state.value = _state.value.copy(isCompressing = true)
                 val compressed = imageCompressor.compress(bytes, 1024, 80)
-                // Save locally to temp or use directly?
-                // For now, keep bytes in memory or save to file and keep path.
-                // Since `Garment` entity uses paths/urls, we need to save to file.
-                // But ViewModel shouldn't deal with File I/O directly if possible, or use a helper.
-                // We'll store bytes in state to be saved on "Save".
                 _state.value = _state.value.copy(imageBytes = compressed, isCompressing = false)
             } catch (e: Exception) {
                 _state.value = _state.value.copy(error = e.message, isCompressing = false)
@@ -59,14 +50,10 @@ class GarmentAddViewModel(
                 // Save image to file if exists
                 var localPath: String? = null
                 currentState.imageBytes?.let { bytes ->
-                    // Logic to save bytes to app storage
-                    // Ideally we inject a FileManager or similar.
-                    // For simplicity here, we assume we can't do it easily without Context.
-                    // We'll skip file saving implementation details or assume repository handles it?
-                    // Repository `saveGarment` takes a `Garment` object.
-                    // `Garment` has `localImagePath`.
-                    // We need to save the file.
-                    // TODO: Implement file saving.
+                    val filename = "garment_$uuid.jpg"
+                    val file = java.io.File(context.filesDir, filename)
+                    file.writeBytes(bytes)
+                    localPath = file.absolutePath
                 }
 
                 val garment = Garment(

@@ -49,7 +49,7 @@ val appModule = module {
     viewModel { ToastViewModel() }
     viewModel { DashboardViewModel(get(), get(), get()) }
     viewModel { GarmentsViewModel(get()) }
-    viewModel { GarmentAddViewModel(get(), get()) }
+    viewModel { GarmentAddViewModel(androidContext(), get(), get()) }
     viewModel { ClientsViewModel(get()) }
     viewModel { RentalsViewModel(get()) }
 }
