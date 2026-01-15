@@ -19,7 +19,26 @@ class DashboardViewModel(
     val state = _state.asStateFlow()
 
     init {
-        // Load stats
+        loadStats()
+    }
+    
+    private fun loadStats() {
+        viewModelScope.launch {
+            garmentRepository.getAllGarments().collect { garments ->
+                _state.value = _state.value.copy(totalGarments = garments.size)
+            }
+        }
+        viewModelScope.launch {
+            rentalRepository.getAllRentals().collect { rentals ->
+                val active = rentals.count { it.status == com.giraso.shaza.domain.model.RentalStatus.ACTIVE }
+                _state.value = _state.value.copy(activeRentals = active)
+            }
+        }
+        viewModelScope.launch {
+            clientRepository.getAllClients().collect { clients ->
+                _state.value = _state.value.copy(clientsCount = clients.size)
+            }
+        }
     }
 }
 

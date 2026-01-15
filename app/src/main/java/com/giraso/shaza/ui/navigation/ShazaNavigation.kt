@@ -26,8 +26,14 @@ fun ShazaNavGraph(navController: NavHostController) {
         composable(Screen.Rentals.route) {
             RentalsScreen(navController = navController)
         }
+        composable("rentals/add") {
+            com.giraso.shaza.ui.screens.rentals.RentalAddScreen(navController = navController)
+        }
         composable(Screen.Clients.route) {
             ClientsScreen(navController = navController)
+        }
+        composable("clients/add") {
+            com.giraso.shaza.ui.screens.clients.ClientAddScreen(navController = navController)
         }
         composable(Screen.Settings.route) {
             SettingsScreen(navController = navController)

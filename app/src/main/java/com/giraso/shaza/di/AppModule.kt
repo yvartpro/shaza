@@ -51,5 +51,7 @@ val appModule = module {
     viewModel { GarmentsViewModel(get()) }
     viewModel { GarmentAddViewModel(androidContext(), get(), get()) }
     viewModel { ClientsViewModel(get()) }
+    viewModel { com.giraso.shaza.ui.screens.clients.ClientAddViewModel(get()) }
     viewModel { RentalsViewModel(get()) }
+    viewModel { com.giraso.shaza.ui.screens.rentals.RentalAddViewModel(get(), get(), get()) }
 }
