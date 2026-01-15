@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -66,7 +66,7 @@ fun GirasoPrimaryButton(
                 )
             }
             when {
-                loading -> AwalaLoadingDots(color = colors.onPrimary)
+                loading -> GirasoLoadingDots(color = colors.onPrimary)
                 else ->
                     Text(
                         text = text,
@@ -111,7 +111,7 @@ fun GirasoSecondaryButton(
                 Icon(it, text,Modifier.size(16.dp))
             }
             when {
-                loading -> AwalaLoadingDots()
+                loading -> GirasoLoadingDots()
                 else ->
                     Text(
                         text = text,
@@ -168,7 +168,7 @@ fun GirasoBackButton(
             )
         ) {
             Icon(
-                imageVector = Icons.Filled.ChevronLeft,
+                imageVector = Icons.Filled.KeyboardArrowLeft,
                 contentDescription = null,
                 tint = colors.primary,
                 modifier = Modifier.padding(4.dp)
@@ -215,7 +215,7 @@ fun GirasoSmallButton(
                 )
             }
             when {
-                loading -> AwalaLoadingDots(color = colors.primary)
+                loading -> GirasoLoadingDots(color = colors.primary)
                 else ->
                     Text(
                         text = text,

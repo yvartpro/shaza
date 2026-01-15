@@ -1,9 +1,6 @@
 package com.giraso.shaza.utils
 
 import androidx.compose.material.icons.filled.Info
-
-package org.awala.awala.presentation.screens
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer

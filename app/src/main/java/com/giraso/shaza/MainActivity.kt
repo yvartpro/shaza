@@ -17,7 +17,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.giraso.shaza.ui.MainScreen
 import com.giraso.shaza.ui.theme.ShazaTheme
+import com.giraso.shaza.utils.PermissionDeniedScreen
 import com.giraso.shaza.utils.PermissionManager
 import com.giraso.shaza.utils.PermissionViewModel
 import kotlinx.coroutines.launch
@@ -27,11 +29,17 @@ class MainActivity : ComponentActivity() {
     /**
      * Permissions that are required to be accepted before app start working
      * */
-    private val permissions = arrayOf(
-        Manifest.permission.READ_EXTERNAL_STORAGE,
-        Manifest.permission.WRITE_EXTERNAL_STORAGE,
-        Manifest.permission.POST_NOTIFICATIONS
-    )
+    private val permissions = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+        arrayOf(
+            Manifest.permission.READ_MEDIA_IMAGES,
+            Manifest.permission.POST_NOTIFICATIONS
+        )
+    } else {
+        arrayOf(
+            Manifest.permission.READ_EXTERNAL_STORAGE,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE
+        )
+    }
 
     private val permissionViewModel by viewModels<PermissionViewModel>()
     private lateinit var permissionLauncher: ActivityResultLauncher<Array<String>>
@@ -63,8 +71,7 @@ class MainActivity : ComponentActivity() {
                 if (!permissionViewModel.allGranted(*permissions)) {
                     PermissionDeniedScreen(onRequestPermission = { checkAndRequestPermissions() })
                 } else {
-                    val toastViewModel: ToastViewModel = koinViewModel()
-                    Greeting("YVES")
+                    MainScreen()
                 }
             }
         }
