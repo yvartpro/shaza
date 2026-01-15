@@ -1,6 +1,7 @@
 package com.giraso.shaza.ui.screens.clients
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -68,7 +69,12 @@ fun ClientsScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(state.clients) { client ->
-                    ClientItem(client)
+                    ClientItem(
+                        client = client,
+                        onClick = {
+                            navController.navigate(com.giraso.shaza.ui.navigation.Screen.clientEdit(client.uuid))
+                        }
+                    )
                 }
             }
         }
@@ -76,9 +82,11 @@ fun ClientsScreen(
 }
 
 @Composable
-fun ClientItem(client: Client) {
+fun ClientItem(client: Client, onClick: () -> Unit = {}) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),

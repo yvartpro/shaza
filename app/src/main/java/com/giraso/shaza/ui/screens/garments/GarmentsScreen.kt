@@ -1,6 +1,7 @@
 package com.giraso.shaza.ui.screens.garments
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -51,30 +52,36 @@ fun GarmentsScreen(
             } else if (state.error != null) {
                 Text("Error: ${state.error}", modifier = Modifier.align(Alignment.Center))
             } else {
-                GarmentList(garments = state.garments)
+                GarmentList(garments = state.garments, navController = navController)
             }
         }
     }
 }
 
 @Composable
-fun GarmentList(garments: List<Garment>) {
+fun GarmentList(garments: List<Garment>, navController: NavController) {
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
         modifier = Modifier.fillMaxSize()
     ) {
         items(garments) { garment ->
-            GarmentItem(garment)
+            GarmentItem(
+                garment = garment,
+                onClick = {
+                    navController.navigate(com.giraso.shaza.ui.navigation.Screen.garmentEdit(garment.uuid))
+                }
+            )
         }
     }
 }
 
 @Composable
-fun GarmentItem(garment: Garment) {
+fun GarmentItem(garment: Garment, onClick: () -> Unit = {}) {
     androidx.compose.material3.Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = 4.dp)
+            .clickable { onClick() },
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),

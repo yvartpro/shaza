@@ -51,7 +51,7 @@ fun ClientAddScreen(
                 value = state.name,
                 onValueChange = viewModel::onNameChange,
                 label = "Nom complet",
-                placeholder = "ex: Marie Dupont"
+                placeholder = "ex: Marie Dupont",
             )
             
             Spacer(modifier = Modifier.height(16.dp))
@@ -60,7 +60,7 @@ fun ClientAddScreen(
                 value = state.phone,
                 onValueChange = viewModel::onPhoneChange,
                 label = "Téléphone",
-                placeholder = "ex: +33 6 12 34 56 78"
+                placeholder = "ex: +33 6 12 34 56 78",
             )
             
             Spacer(modifier = Modifier.height(16.dp))
@@ -69,7 +69,7 @@ fun ClientAddScreen(
                 value = state.email,
                 onValueChange = viewModel::onEmailChange,
                 label = "Email (optionnel)",
-                placeholder = "ex: marie@example.com"
+                placeholder = "ex: marie@example.com",
             )
             
             Spacer(modifier = Modifier.weight(1f))

@@ -1,6 +1,7 @@
 package com.giraso.shaza.ui.screens.rentals
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -71,7 +72,15 @@ fun RentalsScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(state.rentals) { rental ->
-                    RentalItem(rental)
+                    RentalItem(
+                        rental = rental,
+                        onClick = {
+                            // Navigate to return screen for active/overdue rentals
+                            if (rental.status == RentalStatus.ACTIVE || rental.status == RentalStatus.OVERDUE) {
+                                navController.navigate(com.giraso.shaza.ui.navigation.Screen.rentalReturn(rental.uuid))
+                            }
+                        }
+                    )
                 }
             }
         }
@@ -79,11 +88,13 @@ fun RentalsScreen(
 }
 
 @Composable
-fun RentalItem(rental: Rental) {
+fun RentalItem(rental: Rental, onClick: () -> Unit = {}) {
     val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
     
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),

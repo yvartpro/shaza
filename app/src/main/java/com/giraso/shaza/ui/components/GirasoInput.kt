@@ -38,6 +38,7 @@ fun GirasoInput(
     onImeAction: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     readOnly: Boolean = false,
+    enabled: Boolean = true,
 ) {
   val colors = MaterialTheme.colorScheme
   val keyBoardController = LocalSoftwareKeyboardController.current

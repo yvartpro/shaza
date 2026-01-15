@@ -196,12 +196,13 @@ fun GarmentAddScreen(
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
             ) {
                  GirasoInput(
-                    value = state.uuid,
-                    onValueChange = viewModel::onUuidChange,
-                    label = "UUID (Scan ou Auto)",
-                    placeholder = "Scanner pour remplir",
-                    modifier = Modifier.weight(1f),
-                    readOnly = true // Maybe allow edit? User said "qr enters uuid automatically", maybe manual too? "human will enter item id manually OR qr enters uuid". I'll keep it readonly for scan preference but user can type ID.
+                     value = state.uuid,
+                     onValueChange = viewModel::onUuidChange,
+                     label = "UUID (Scan ou Auto)",
+                     placeholder = "Scanner pour remplir",
+                     modifier = Modifier.weight(1f),
+                     readOnly = true,
+                     // Maybe allow edit? User said "qr enters uuid automatically", maybe manual too? "human will enter item id manually OR qr enters uuid". I'll keep it readonly for scan preference but user can type ID.
                 )
                 
                 androidx.compose.foundation.layout.Spacer(modifier = Modifier.size(8.dp))
