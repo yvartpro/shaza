@@ -46,6 +46,8 @@ class GarmentAddViewModel(
             try {
                 val currentState = _state.value
                 val uuid = currentState.uuid.ifBlank { UUID.randomUUID().toString() }
+                // If ID is blank, use a short version of UUID or a placeholder
+                val id = currentState.id.ifBlank { uuid.take(8).uppercase() }
                 
                 // Save image to file if exists
                 var localPath: String? = null
@@ -58,7 +60,7 @@ class GarmentAddViewModel(
 
                 val garment = Garment(
                     uuid = uuid,
-                    id = currentState.id,
+                    id = id,
                     status = GarmentStatus.AVAILABLE,
                     localImagePath = localPath,
                     createdAt = System.currentTimeMillis(),

@@ -24,24 +24,25 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import android.net.Uri
 import java.io.InputStream
-import androidx.activity.result.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.giraso.shaza.R
-
+import androidx.compose.ui.graphics.asImageBitmap
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GarmentAddScreen(
@@ -109,38 +110,6 @@ fun GarmentAddScreen(
                 .verticalScroll(androidx.compose.foundation.rememberScrollState())
         ) {
             
-            // Image Section
-            androidx.compose.foundation.layout.Box(
-                 modifier = Modifier
-                     .fillMaxWidth()
-                     .height(200.dp)
-                     .background(androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant, shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
-                     .clickable {
-                         // Trigger image picker
-                     },
-                 contentAlignment = androidx.compose.ui.Alignment.Center
-            ) {
-                 if (state.imageBytes != null) {
-                     // In real app, load bitmap from bytes or uri. 
-                     // For now just show text or icon.
-                     // To show bitmap: Image(bitmap = ..., contentScale = ContentScale.Crop)
-                     androidx.compose.material3.Icon(
-                         imageVector = Icons.Default.CheckCircle,
-                         contentDescription = "Photo Added",
-                         tint = androidx.compose.material3.MaterialTheme.colorScheme.primary,
-                         modifier = Modifier.size(48.dp)
-                     )
-                 } else {
-                     Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
-                         androidx.compose.material3.Icon(
-                             imageVector = androidx.compose.material.icons.Icons.Default.Add,
-                             contentDescription = "Add Photo",
-                             tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
-                         )
-                         Text("Ajouter une photo", color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
-                     }
-                 }
-            }
             
             val context = LocalContext.current
             val imagePicker = rememberLauncherForActivityResult(
@@ -153,6 +122,59 @@ fun GarmentAddScreen(
                     stream?.close()
                 }
             }
+
+            // Image Section
+            Box(
+                 modifier = Modifier
+                     .fillMaxWidth()
+                     .height(200.dp)
+                     .background(MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp))
+                     .clickable {
+                         imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                     },
+                 contentAlignment = androidx.compose.ui.Alignment.Center
+            ) {
+                 if (state.imageBytes != null) {
+                     val bitmap = remember(state.imageBytes) {
+                         android.graphics.BitmapFactory.decodeByteArray(state.imageBytes, 0, state.imageBytes!!.size)
+                     }
+                     
+                     if (bitmap != null) {
+                         androidx.compose.foundation.Image(
+                             bitmap = androidx.compose.ui.graphics.asImageBitmap(bitmap),
+                             contentDescription = "Preview",
+                             contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                             modifier = Modifier.fillMaxSize()
+                         )
+                         
+                         // Checkmark overlay
+                         androidx.compose.foundation.layout.Box(
+                             modifier = Modifier
+                                 .fillMaxSize()
+                                 .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.3f)),
+                             contentAlignment = androidx.compose.ui.Alignment.Center
+                         ) {
+                             Icon(
+                                 imageVector = Icons.Default.CheckCircle,
+                                 contentDescription = "Selected",
+                                 tint = androidx.compose.ui.graphics.Color.White,
+                                 modifier = Modifier.size(48.dp)
+                             )
+                         }
+                     }
+                 } else {
+                     Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                         Icon(
+                             imageVector = Icons.Default.Add,
+                             contentDescription = "Add Photo",
+                             tint = MaterialTheme.colorScheme.onSurfaceVariant
+                         )
+                         Text("Ajouter une photo", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                     }
+                 }
+            }
+            
+
             
             Spacer(modifier = Modifier.height(8.dp))
              GirasoSecondaryButton(
@@ -164,32 +186,53 @@ fun GarmentAddScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
             
-            // QR Code Section
-            Text("Identification", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.height(24.dp))
+            
+            // UUID / QR Section
+            Text("Identification", style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(8.dp))
             
-            GirasoSecondaryButton(
-                text = if (state.uuid.isBlank()) "Scanner QR Code" else "QR: ${state.uuid.take(8)}...",
-                onClick = { 
-                     permissionLauncher.launch(android.Manifest.permission.CAMERA)
-                },
-                icon = Icons.Default.AddCircle
-            )
-            if (state.uuid.isNotBlank()) {
-                Text(
-                    text = "UUID: ${state.uuid}",
-                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.outline
+            androidx.compose.foundation.layout.Row(
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                 GirasoInput(
+                    value = state.uuid,
+                    onValueChange = viewModel::onUuidChange,
+                    label = "UUID (Scan ou Auto)",
+                    placeholder = "Scanner pour remplir",
+                    modifier = Modifier.weight(1f),
+                    readOnly = true // Maybe allow edit? User said "qr enters uuid automatically", maybe manual too? "human will enter item id manually OR qr enters uuid". I'll keep it readonly for scan preference but user can type ID.
                 )
+                
+                androidx.compose.foundation.layout.Spacer(modifier = Modifier.size(8.dp))
+                
+                androidx.compose.material3.IconButton(
+                    onClick = { 
+                         permissionLauncher.launch(android.Manifest.permission.CAMERA)
+                    },
+                    modifier = Modifier
+                        .size(56.dp)
+                        .background(MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(12.dp))
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.AddCircle, // Or QrCode icon
+                        contentDescription = "Scan QR",
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
             }
-            
+
             Spacer(modifier = Modifier.height(16.dp))
             
+            Text("OU", style = MaterialTheme.typography.bodySmall, modifier = Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally))
+            
+            Spacer(modifier = Modifier.height(16.dp))
+
             GirasoInput(
                 value = state.id,
                 onValueChange = viewModel::onIdChange,
-                label = "Code Identifiant (ex: ROB-001)",
-                placeholder = "Entrer le code manuel"
+                label = "Code Identifiant (Manuel)",
+                placeholder = "ex: ROB-001",
             )
             
             Spacer(modifier = Modifier.weight(1f))
@@ -199,10 +242,10 @@ fun GarmentAddScreen(
                 onClick = {
                     viewModel.saveGarment {
                         navController.popBackStack()
-                        com.giraso.shaza.utils.Logger.d("Save","Garment Saved")
+                        com.giraso.shaza.utils.Logger.d("Save", "Garment Saved")
                     }
                 },
-                enabled = state.id.isNotBlank() && !state.isCompressing
+                enabled = (state.id.isNotBlank() || state.uuid.isNotBlank()) && !state.isCompressing
             )
         }
     }

@@ -25,17 +25,19 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun GirasoInput(
-  value: String,
-  onValueChange: (String) -> Unit,
-  label: String,
-  placeholder: String,
-  leadingIcon: ImageVector? = null,
-  trailing: ImageVector? = null,
-  onTrailingClick: (() -> Unit)? = null,
-  keyboardType: KeyboardType = KeyboardType.Text,
-  visualTransformation: VisualTransformation = VisualTransformation.None,
-  imeAction: ImeAction = ImeAction.Done,
-  onImeAction: (() -> Unit)? = null,
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    placeholder: String,
+    leadingIcon: ImageVector? = null,
+    trailing: ImageVector? = null,
+    onTrailingClick: (() -> Unit)? = null,
+    keyboardType: KeyboardType = KeyboardType.Text,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    imeAction: ImeAction = ImeAction.Done,
+    onImeAction: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    readOnly: Boolean = false,
 ) {
   val colors = MaterialTheme.colorScheme
   val keyBoardController = LocalSoftwareKeyboardController.current
@@ -63,7 +65,7 @@ fun GirasoInput(
         }
       },
 
-      singleLine = true,
+      singleLine = readOnly,
       shape = RoundedCornerShape(16.dp),
       modifier = Modifier.fillMaxWidth(),
       keyboardActions = KeyboardActions(onDone = {
