@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -112,6 +114,8 @@ fun GarmentAddScreen(
             
             
             val context = LocalContext.current
+            var tempUri by remember { mutableStateOf<Uri?>(null) }
+            
             val imagePicker = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.PickVisualMedia()
             ) { uri: Uri? ->
@@ -123,15 +127,51 @@ fun GarmentAddScreen(
                 }
             }
 
+            val cameraLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.TakePicture()
+            ) { success ->
+                if (success && tempUri != null) {
+                    val stream = context.contentResolver.openInputStream(tempUri!!)
+                    val bytes = stream?.readBytes()
+                    bytes?.let { b -> viewModel.onImageSelected(b) }
+                    stream?.close()
+                }
+            }
+
+            var showImageSourceOption by remember { mutableStateOf(false) }
+
+            if (showImageSourceOption) {
+                AlertDialog(
+                    onDismissRequest = { showImageSourceOption = false },
+                    title = { Text("Choisir une image") },
+                    text = { Text("Source de l'image :") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            showImageSourceOption = false
+                            imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        }) {
+                            Text("Galerie")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = {
+                            showImageSourceOption = false
+                            tempUri = com.giraso.shaza.utils.FileUtils.createTempPictureUri(context)
+                            cameraLauncher.launch(tempUri!!)
+                        }) {
+                            Text("Caméra")
+                        }
+                    }
+                )
+            }
+
             // Image Section
             Box(
                  modifier = Modifier
                      .fillMaxWidth()
                      .height(200.dp)
                      .background(MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp))
-                     .clickable {
-                         imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                     },
+                     .clickable { showImageSourceOption = true },
                  contentAlignment = androidx.compose.ui.Alignment.Center
             ) {
                  if (state.imageBytes != null) {
@@ -169,7 +209,7 @@ fun GarmentAddScreen(
                              contentDescription = "Add Photo",
                              tint = MaterialTheme.colorScheme.onSurfaceVariant
                          )
-                         Text("Ajouter une photo", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                         Text("Prendre ou choisir une photo", color = MaterialTheme.colorScheme.onSurfaceVariant)
                      }
                  }
             }
@@ -178,10 +218,8 @@ fun GarmentAddScreen(
             
             Spacer(modifier = Modifier.height(8.dp))
              GirasoSecondaryButton(
-                text = "Choisir une photo",
-                onClick = {
-                    imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                }
+                text = "Modifier la photo",
+                onClick = { showImageSourceOption = true }
             )
 
             Spacer(modifier = Modifier.height(24.dp))

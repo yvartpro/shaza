@@ -48,6 +48,7 @@ fun GarmentEditScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
+    var tempUri by remember { androidx.compose.runtime.mutableStateOf<Uri?>(null) }
 
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -58,6 +59,44 @@ fun GarmentEditScreen(
             bytes?.let { b -> viewModel.onImageSelected(b) }
             stream?.close()
         }
+    }
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        if (success && tempUri != null) {
+            val stream = context.contentResolver.openInputStream(tempUri!!)
+            val bytes = stream?.readBytes()
+            bytes?.let { b -> viewModel.onImageSelected(b) }
+            stream?.close()
+        }
+    }
+
+    var showImageSourceOption by remember { androidx.compose.runtime.mutableStateOf(false) }
+
+    if (showImageSourceOption) {
+        AlertDialog(
+            onDismissRequest = { showImageSourceOption = false },
+            title = { Text("Choisir une image") },
+            text = { Text("Source de l'image :") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showImageSourceOption = false
+                    imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }) {
+                    Text("Galerie")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showImageSourceOption = false
+                    tempUri = com.giraso.shaza.utils.FileUtils.createTempPictureUri(context)
+                    cameraLauncher.launch(tempUri!!)
+                }) {
+                    Text("Caméra")
+                }
+            }
+        )
     }
 
     Scaffold(
@@ -107,11 +146,7 @@ fun GarmentEditScreen(
                             MaterialTheme.colorScheme.surfaceVariant,
                             shape = RoundedCornerShape(12.dp)
                         )
-                        .clickable {
-                            imagePicker.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                            )
-                        },
+                        .clickable { showImageSourceOption = true },
                     contentAlignment = Alignment.Center
                 ) {
                     // Show new image if selected, otherwise existing image
@@ -164,7 +199,7 @@ fun GarmentEditScreen(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                "Ajouter une photo",
+                                "Prendre ou choisir une photo",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -175,11 +210,7 @@ fun GarmentEditScreen(
 
                 GirasoSecondaryButton(
                     text = if (state.newImageBytes != null) "Changer la photo" else "Modifier la photo",
-                    onClick = {
-                        imagePicker.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
-                    }
+                    onClick = { showImageSourceOption = true }
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
