@@ -239,7 +239,7 @@ fun GarmentAddScreen(
                      placeholder = "Scanner pour remplir",
                      modifier = Modifier.weight(1f),
                      readOnly = true,
-                     leadingIcon = Icons.Default.Search // Should be QR
+                     leadingIcon = Icons.Default.Search
                 )
                 
                 Surface(
@@ -251,7 +251,7 @@ fun GarmentAddScreen(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = Icons.Default.Add, // Should be QR
+                            imageVector = Icons.Default.Add,
                             contentDescription = "Scan QR",
                             tint = colors.primary
                         )
