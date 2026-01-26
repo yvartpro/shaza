@@ -5,23 +5,19 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.giraso.shaza.domain.model.Rental
@@ -31,6 +27,7 @@ import org.koin.androidx.compose.koinViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RentalsScreen(
     navController: NavController,
@@ -41,12 +38,12 @@ fun RentalsScreen(
     val filterStatus by viewModel.filterStatus.collectAsState()
     val sortOrder by viewModel.sortOrder.collectAsState()
     val context = androidx.compose.ui.platform.LocalContext.current
+    val colors = MaterialTheme.colorScheme
 
     Scaffold(
         topBar = {
-            @OptIn(ExperimentalMaterial3Api::class)
             CenterAlignedTopAppBar(
-                title = { Text("Locations") },
+                title = { Text("Locations", style = MaterialTheme.typography.titleLarge) },
                 actions = {
                     IconButton(onClick = { 
                         if (state.rentals.isNotEmpty()) {
@@ -60,7 +57,10 @@ fun RentalsScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { navController.navigate("rentals/add") }
+                onClick = { navController.navigate("rentals/add") },
+                containerColor = colors.primary,
+                contentColor = colors.onPrimary,
+                shape = RoundedCornerShape(20.dp)
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add Rental")
             }
@@ -71,40 +71,47 @@ fun RentalsScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-             // Search and Filters
+            // Search and Filter Bar
             Column(modifier = Modifier.padding(16.dp)) {
-                // Search Bar
                 androidx.compose.material3.OutlinedTextField(
                     value = searchQuery,
                     onValueChange = viewModel::onSearchQueryChange,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Rechercher (Client)") },
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    placeholder = { Text("Rechercher un client...") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { viewModel.onSearchQueryChange("") }) {
-                                Icon(Icons.Filled.Clear, contentDescription = "Clear")
+                                Icon(Icons.Default.Clear, contentDescription = "Clear")
                             }
                         }
                     },
-                    singleLine = true
+                    singleLine = true,
+                    shape = RoundedCornerShape(20.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedContainerColor = colors.surfaceColorAtElevation(2.dp),
+                        focusedContainerColor = colors.surfaceColorAtElevation(1.dp),
+                        unfocusedBorderColor = Color.Transparent,
+                        focusedBorderColor = colors.primary.copy(alpha = 0.5f)
+                    )
                 )
                 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 
-                // Filters Row (Horizontal Scroll)
+                // Horizontal Status Filters
                 androidx.compose.foundation.lazy.LazyRow(
-                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     item {
                         FilterChip(
                             selected = filterStatus == null,
                             onClick = { viewModel.onFilterStatusChange(null) },
-                            label = { Text("Tous") }
+                            label = { Text("Tous") },
+                            shape = RoundedCornerShape(12.dp)
                         )
                     }
-                    com.giraso.shaza.domain.model.RentalStatus.values().forEach { status ->
+                    RentalStatus.values().forEach { status ->
                         item {
                             FilterChip(
                                 selected = filterStatus == status,
@@ -112,62 +119,42 @@ fun RentalsScreen(
                                 label = { 
                                     Text(
                                         when(status) {
-                                            com.giraso.shaza.domain.model.RentalStatus.ACTIVE -> "Actif"
-                                            com.giraso.shaza.domain.model.RentalStatus.OVERDUE -> "Retard"
-                                            com.giraso.shaza.domain.model.RentalStatus.CLOSED -> "Terminé"
+                                            RentalStatus.ACTIVE -> "Actif"
+                                            RentalStatus.OVERDUE -> "Retard"
+                                            RentalStatus.CLOSED -> "Terminé"
                                         }
                                     ) 
                                 },
-                                leadingIcon = if (filterStatus == status) {
-                                    { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                                } else null
+                                shape = RoundedCornerShape(12.dp)
                             )
                         }
                     }
                 }
-                
-                // Sort Toggle
-                androidx.compose.foundation.layout.Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    androidx.compose.material3.TextButton(onClick = {
-                        val nextOrder = when (sortOrder) {
-                            RentalSortOrder.DATE_DESC -> RentalSortOrder.DATE_ASC
-                            RentalSortOrder.DATE_ASC -> RentalSortOrder.DATE_DESC
-                        }
-                        viewModel.onSortOrderChange(nextOrder)
-                    }) {
-                        Icon(Icons.Filled.List, contentDescription = null)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            when(sortOrder) {
-                                RentalSortOrder.DATE_DESC -> "Récents"
-                                RentalSortOrder.DATE_ASC -> "Anciens"
-                            }
-                        )
-                    }
-                }
             }
 
-            if (state.rentals.isEmpty() && searchQuery.isEmpty() && filterStatus == null) {
+            if (state.rentals.isEmpty()) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            imageVector = Icons.Default.ShoppingCart,
-                            contentDescription = null,
-                            modifier = Modifier.size(64.dp),
-                            tint = MaterialTheme.colorScheme.outline
-                        )
+                        Surface(
+                            modifier = Modifier.size(80.dp),
+                            shape = CircleShape,
+                            color = colors.surfaceVariant
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.DateRange,
+                                contentDescription = null,
+                                modifier = Modifier.padding(20.dp),
+                                tint = colors.onSurfaceVariant.copy(alpha = 0.4f)
+                            )
+                        }
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            "Aucune location",
+                            "Aucune location trouvée",
                             style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.outline
+                            color = colors.outline
                         )
                     }
                 }
@@ -175,15 +162,16 @@ fun RentalsScreen(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     items(state.rentals) { rental ->
-                        RentalItem(
+                        RentalCard(
                             rental = rental,
                             onClick = {
-                                // Navigate to return screen for active/overdue rentals
                                 if (rental.status == RentalStatus.ACTIVE || rental.status == RentalStatus.OVERDUE) {
                                     navController.navigate(com.giraso.shaza.ui.navigation.Screen.rentalReturn(rental.uuid))
+                                } else {
+                                    // Maybe view details?
                                 }
                             }
                         )
@@ -195,95 +183,117 @@ fun RentalsScreen(
 }
 
 @Composable
-fun RentalItem(rental: Rental, onClick: () -> Unit = {}) {
-    val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+fun RentalCard(rental: Rental, onClick: () -> Unit) {
+    val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+    val colors = MaterialTheme.colorScheme
     
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() },
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = colors.surface
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
+        Column(modifier = Modifier.padding(20.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Person,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = rental.clientName ?: "Client",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    }
-                    
-                    Spacer(modifier = Modifier.height(8.dp))
-                    
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.DateRange,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                            tint = MaterialTheme.colorScheme.outline
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "${dateFormat.format(Date(rental.startDate))} → ${dateFormat.format(Date(rental.endDate))}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.outline
-                        )
-                    }
-                    
-                    if (rental.items.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "${rental.items.size} vêtement(s)",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.outline
-                        )
-                    }
+                    Text(
+                        text = rental.clientName ?: "Client inconnu",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "${rental.items.size} vêtement(s)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.primary,
+                        fontWeight = FontWeight.Medium
+                    )
                 }
                 
-                // Status Badge
                 Surface(
                     color = when (rental.status) {
-                        RentalStatus.ACTIVE -> MaterialTheme.colorScheme.primaryContainer
-                        RentalStatus.OVERDUE -> MaterialTheme.colorScheme.errorContainer
-                        RentalStatus.CLOSED -> MaterialTheme.colorScheme.surfaceVariant
+                        RentalStatus.ACTIVE -> Color(0xFFE3F2FD)
+                        RentalStatus.OVERDUE -> Color(0xFFFFEBEE)
+                        RentalStatus.CLOSED -> colors.surfaceVariant
                     },
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
                         text = when (rental.status) {
-                            RentalStatus.ACTIVE -> "Actif"
-                            RentalStatus.OVERDUE -> "En retard"
-                            RentalStatus.CLOSED -> "Terminé"
+                            RentalStatus.ACTIVE -> "ACTIF"
+                            RentalStatus.OVERDUE -> "RETARD"
+                            RentalStatus.CLOSED -> "TERMINÉ"
                         },
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
                         color = when (rental.status) {
-                            RentalStatus.ACTIVE -> MaterialTheme.colorScheme.onPrimaryContainer
-                            RentalStatus.OVERDUE -> MaterialTheme.colorScheme.onErrorContainer
-                            RentalStatus.CLOSED -> MaterialTheme.colorScheme.onSurfaceVariant
+                            RentalStatus.ACTIVE -> Color(0xFF1976D2)
+                            RentalStatus.OVERDUE -> Color(0xFFD32F2F)
+                            RentalStatus.CLOSED -> colors.onSurfaceVariant
                         }
                     )
                 }
             }
+            
+            Divider(
+                modifier = Modifier.padding(vertical = 16.dp),
+                thickness = 0.5.dp,
+                color = colors.outline.copy(alpha = 0.1f)
+            )
+            
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                DateInfo(
+                    label = "Début",
+                    date = dateFormat.format(Date(rental.startDate)),
+                    icon = Icons.Default.DateRange,
+                    iconColor = colors.primary
+                )
+                
+                Icon(
+                    imageVector = Icons.Default.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = colors.outline.copy(alpha = 0.3f),
+                    modifier = Modifier.size(16.dp)
+                )
+                
+                DateInfo(
+                    label = "Fin",
+                    date = dateFormat.format(Date(rental.endDate)),
+                    icon = Icons.Default.CheckCircle,
+                    iconColor = colors.secondary
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun DateInfo(label: String, date: String, icon: androidx.compose.ui.graphics.vector.ImageVector, iconColor: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(iconColor.copy(alpha = 0.1f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(imageVector = icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(14.dp))
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        Column {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+            Text(date, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
         }
     }
 }

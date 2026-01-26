@@ -4,24 +4,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun GirasoInput(
@@ -39,49 +37,66 @@ fun GirasoInput(
     modifier: Modifier = Modifier,
     readOnly: Boolean = false,
     enabled: Boolean = true,
+    error: String? = null
 ) {
-  val colors = MaterialTheme.colorScheme
-  val keyBoardController = LocalSoftwareKeyboardController.current
+    val colors = MaterialTheme.colorScheme
+    val keyboardController = LocalSoftwareKeyboardController.current
 
-  Column {
-    Text(label, color = Color.Gray, style = MaterialTheme.typography.bodySmall)
-    Spacer(Modifier.height(8.dp))
-
-    OutlinedTextField(
-      value = value,
-      onValueChange = { newText ->
-        onValueChange(newText)
-      },
-      placeholder = { Text(placeholder) },
-
-      leadingIcon = leadingIcon?.let {
-        { Icon(imageVector = it, contentDescription = null, tint = colors.primary) }
-      },
-
-      trailingIcon = trailing?.let {
-        {
-          IconButton(onClick = { onTrailingClick?.invoke() }) {
-            Icon(imageVector = it, contentDescription = null, tint = colors.primary)
-          }
+    Column(modifier = modifier) {
+        if (label.isNotEmpty()) {
+            Text(
+                text = label,
+                color = if (error != null) colors.error else colors.onSurface.copy(alpha = 0.7f),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
+            )
         }
-      },
 
-      singleLine = readOnly,
-      shape = RoundedCornerShape(16.dp),
-      modifier = Modifier.fillMaxWidth(),
-      keyboardActions = KeyboardActions(onDone = {
-        onImeAction?.invoke()
-        keyBoardController?.hide()
-      }),
-      keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-      colors = OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = colors.surfaceTint.copy(0.1f),
-        unfocusedContainerColor = colors.surfaceTint.copy(0.1f),
-        cursorColor = colors.primary,
-        focusedBorderColor = colors.primary.copy(0.5f),
-        unfocusedBorderColor = Color.Transparent
-      ),
-      visualTransformation = visualTransformation
-    )
-  }
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            placeholder = { 
+                Text(
+                    text = placeholder,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurface.copy(alpha = 0.4f)
+                ) 
+            },
+            leadingIcon = leadingIcon?.let {
+                { Icon(imageVector = it, contentDescription = null, tint = if (error != null) colors.error else colors.primary) }
+            },
+            trailingIcon = trailing?.let {
+                {
+                    IconButton(onClick = { onTrailingClick?.invoke() }) {
+                        Icon(imageVector = it, contentDescription = null, tint = colors.primary)
+                    }
+                }
+            },
+            isError = error != null,
+            supportingText = error?.let {
+                { Text(text = it, color = colors.error, style = MaterialTheme.typography.bodySmall) }
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(20.dp),
+            modifier = Modifier.fillMaxWidth(),
+            keyboardActions = KeyboardActions(onDone = {
+                onImeAction?.invoke()
+                keyboardController?.hide()
+            }),
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = colors.primaryContainer.copy(alpha = 0.1f),
+                unfocusedContainerColor = colors.surface,
+                errorContainerColor = colors.errorContainer.copy(alpha = 0.1f),
+                cursorColor = colors.primary,
+                focusedBorderColor = colors.primary,
+                unfocusedBorderColor = colors.outline.copy(alpha = 0.3f),
+                errorBorderColor = colors.error
+            ),
+            visualTransformation = visualTransformation,
+            enabled = enabled,
+            readOnly = readOnly
+        )
+    }
 }
