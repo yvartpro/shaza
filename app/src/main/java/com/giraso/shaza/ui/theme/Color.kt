@@ -3,7 +3,7 @@ package com.giraso.shaza.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // Shaza Brand Colors
-val Primary = Color(0xFFF5A090)
+val Primary = Color(0xFFCE5F5F)
 val OnPrimary = Color(0xFFFFFFFF)
 val PrimaryContainer = Color(0xFFFFDAD4)
 val OnPrimaryContainer = Color(0xFF3D0700)
