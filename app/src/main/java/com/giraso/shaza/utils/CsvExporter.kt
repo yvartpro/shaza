@@ -13,8 +13,7 @@ import java.util.Date
 import java.util.Locale
 
 object CsvExporter {
-
-    fun exportRentals(context: Context, rentals: List<Rental>) {
+  fun exportRentals(context: Context, rentals: List<Rental>) {
         val fileName = "rentals_export_${System.currentTimeMillis()}.csv"
         val file = File(context.cacheDir, fileName)
         
