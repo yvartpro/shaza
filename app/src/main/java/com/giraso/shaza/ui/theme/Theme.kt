@@ -17,67 +17,66 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val DarkColorScheme = darkColorScheme(
-    primary = PrimaryDark,
-    onPrimary = OnPrimaryDark,
-    primaryContainer = PrimaryContainerDark,
-    onPrimaryContainer = OnPrimaryContainerDark,
-    secondary = Secondary, // Simplified
-    tertiary = Tertiary,
-    background = Color(0xFF201A19),
-    surface = Color(0xFF201A19),
+  primary = PrimaryDark,
+  onPrimary = OnPrimaryDark,
+  primaryContainer = PrimaryContainerDark,
+  onPrimaryContainer = OnPrimaryContainerDark,
+  secondary = Secondary, // Simplified
+  tertiary = Tertiary,
+  background = Color(0xFF201A19),
+  surface = Color(0xFF201A19),
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Primary,
-    onPrimary = OnPrimary,
-    primaryContainer = PrimaryContainer,
-    onPrimaryContainer = OnPrimaryContainer,
-    secondary = Secondary,
-    onSecondary = OnSecondary,
-    secondaryContainer = SecondaryContainer,
-    onSecondaryContainer = OnSecondaryContainer,
-    tertiary = Tertiary,
-    onTertiary = OnTertiary,
-    tertiaryContainer = TertiaryContainer,
-    onTertiaryContainer = OnTertiaryContainer,
-    background = Background,
-    surface = Surface,
-    onBackground = OnBackground,
-    onSurface = OnSurface,
-    surfaceVariant = SurfaceVariant,
-    onSurfaceVariant = OnSurfaceVariant,
-    outline = Outline
+  primary = Primary,
+  onPrimary = OnPrimary,
+  primaryContainer = PrimaryContainer,
+  onPrimaryContainer = OnPrimaryContainer,
+  secondary = Secondary,
+  onSecondary = OnSecondary,
+  secondaryContainer = SecondaryContainer,
+  onSecondaryContainer = OnSecondaryContainer,
+  tertiary = Tertiary,
+  onTertiary = OnTertiary,
+  tertiaryContainer = TertiaryContainer,
+  onTertiaryContainer = OnTertiaryContainer,
+  background = Background,
+  surface = Surface,
+  onBackground = OnBackground,
+  onSurface = OnSurface,
+  surfaceVariant = SurfaceVariant,
+  onSurfaceVariant = OnSurfaceVariant,
+  outline = Outline
 )
 
 @Composable
 fun ShazaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Set to false to prioritize brand colors over Android 12+ dynamic colors
-    dynamicColor: Boolean = false, 
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+  val colorScheme = when {
+    dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+      val context = LocalContext.current
+      dynamicLightColorScheme(context) //if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     }
+
+    darkTheme -> DarkColorScheme
+    else -> LightColorScheme
+  }
     
-    val view = LocalView.current
-    if (!view.isInEditMode) {
-        SideEffect {
-            val window = (view.context as Activity).window
-            window.statusBarColor = colorScheme.primary.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
-        }
+  val view = LocalView.current
+  if (!view.isInEditMode) {
+    SideEffect {
+      val window = (view.context as Activity).window
+      window.statusBarColor = colorScheme.background.toArgb()
+      WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
     }
+  }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+  MaterialTheme(
+    colorScheme = colorScheme,
+    typography = Typography,
+    content = content
+  )
 }
