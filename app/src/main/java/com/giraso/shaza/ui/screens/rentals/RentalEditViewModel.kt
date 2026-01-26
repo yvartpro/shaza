@@ -7,10 +7,12 @@ import com.giraso.shaza.domain.model.SyncStatus
 import com.giraso.shaza.domain.repository.RentalRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class RentalEditViewModel(
     private val repository: RentalRepository,
+    private val garmentRepository: com.giraso.shaza.domain.repository.GarmentRepository,
     private val rentalUuid: String
 ) : ViewModel() {
 
@@ -79,6 +81,91 @@ class RentalEditViewModel(
                 onSuccess()
             } catch (e: Exception) {
                 _state.value = _state.value.copy(error = e.message)
+            }
+        }
+    }
+    
+    fun addGarment(garmentIdOrUuid: String) {
+        viewModelScope.launch {
+            try {
+                _state.value = _state.value.copy(error = null)
+                val currentRental = _state.value.rental ?: return@launch
+                
+                // Find garment
+                val garments = garmentRepository.getAllGarments().first()
+                val garment = garments.find { it.id == garmentIdOrUuid || it.uuid == garmentIdOrUuid }
+                
+                if (garment == null) {
+                    _state.value = _state.value.copy(error = "Vêtement non trouvé")
+                    return@launch
+                }
+                
+                if (garment.status != com.giraso.shaza.domain.model.GarmentStatus.AVAILABLE) {
+                    _state.value = _state.value.copy(error = "Vêtement non disponible (${garment.status})")
+                    return@launch
+                }
+                
+                // Create new RentalItem
+                val newItem = com.giraso.shaza.domain.model.RentalItem(
+                    uuid = java.util.UUID.randomUUID().toString(),
+                    rentalUuid = currentRental.uuid,
+                    garmentUuid = garment.uuid,
+                    garmentId = garment.id,
+                    createdAt = System.currentTimeMillis(),
+                    updatedAt = System.currentTimeMillis(),
+                    syncStatus = SyncStatus.PENDING
+                )
+                
+                val updatedItems = currentRental.items + newItem
+                
+                val updatedRental = currentRental.copy(
+                    items = updatedItems,
+                    updatedAt = System.currentTimeMillis(),
+                    syncStatus = SyncStatus.PENDING
+                )
+                  
+                 // Mark garment as RENTED
+                val updatedGarment = garment.copy(
+                    status = com.giraso.shaza.domain.model.GarmentStatus.RENTED,
+                    updatedAt = System.currentTimeMillis(),
+                    syncStatus = SyncStatus.PENDING
+                )
+                garmentRepository.saveGarment(updatedGarment)
+                
+                // Save rental
+                repository.saveRental(updatedRental)
+                
+                _state.value = _state.value.copy(rental = updatedRental)
+                
+            } catch (e: Exception) {
+                 _state.value = _state.value.copy(error = e.message)
+            }
+        }
+    }
+    
+    fun removeGarment(rentalItemUuid: String) {
+        viewModelScope.launch {
+            try {
+                val currentRental = _state.value.rental ?: return@launch
+                val updatedItems = currentRental.items.filterNot { it.uuid == rentalItemUuid }
+                
+                val updatedRental = currentRental.copy(
+                    items = updatedItems,
+                    updatedAt = System.currentTimeMillis(),
+                    syncStatus = SyncStatus.PENDING
+                )
+                
+                // Optimistic update
+                _state.value = _state.value.copy(rental = updatedRental)
+                
+                // For a real app, we might need to mark the RentalItem as deleted in DB or just update the Rental's list relationships
+                // Assuming saving the rental updates its items cascade or we handle it manually
+                repository.saveRental(updatedRental)
+                
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = e.message)
+                // Revert or reload if failed
+                loadRental() 
             }
         }
     }

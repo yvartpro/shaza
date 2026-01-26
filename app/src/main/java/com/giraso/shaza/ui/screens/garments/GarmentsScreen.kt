@@ -12,16 +12,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,6 +38,9 @@ fun GarmentsScreen(
     viewModel: GarmentsViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val searchQuery by viewModel.searchQuery.collectAsState()
+    val filterStatus by viewModel.filterStatus.collectAsState()
+    val sortOrder by viewModel.sortOrder.collectAsState()
 
     Scaffold(
         floatingActionButton = {
@@ -46,11 +49,98 @@ fun GarmentsScreen(
             }
         }
     ) { padding ->
-        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+            // Search and Filters
+            Column(modifier = Modifier.padding(16.dp)) {
+                // Search Bar
+                androidx.compose.material3.OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = viewModel::onSearchQueryChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Rechercher (Code)") },
+                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            androidx.compose.material3.IconButton(onClick = { viewModel.onSearchQueryChange("") }) {
+                                Icon(Icons.Filled.Clear, contentDescription = "Clear")
+                            }
+                        }
+                    },
+                    singleLine = true
+                )
+                
+                Spacer(modifier = Modifier.height(8.dp))
+                
+                // Filters Row (Horizontal Scroll)
+                androidx.compose.foundation.lazy.LazyRow(
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    item {
+                        FilterChip(
+                            selected = filterStatus == null,
+                            onClick = { viewModel.onFilterStatusChange(null) },
+                            label = { Text("Tous") }
+                        )
+                    }
+                    com.giraso.shaza.domain.model.GarmentStatus.values().forEach { status ->
+                        item {
+                            FilterChip(
+                                selected = filterStatus == status,
+                                onClick = { viewModel.onFilterStatusChange(status) },
+                                label = { 
+                                    Text(
+                                        when(status) {
+                                            com.giraso.shaza.domain.model.GarmentStatus.AVAILABLE -> "Dispo"
+                                            com.giraso.shaza.domain.model.GarmentStatus.RENTED -> "Loué"
+                                            com.giraso.shaza.domain.model.GarmentStatus.LOST -> "Perdu"
+                                            com.giraso.shaza.domain.model.GarmentStatus.MAINTENANCE -> "Maint."
+                                        }
+                                    ) 
+                                },
+                                leadingIcon = if (filterStatus == status) {
+                                    { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                                } else null
+                            )
+                        }
+                    }
+                }
+                
+                // Sort Toggle
+                androidx.compose.foundation.layout.Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    androidx.compose.material3.TextButton(onClick = {
+                        val nextOrder = when (sortOrder) {
+                            SortOrder.DATE_DESC -> SortOrder.DATE_ASC
+                            SortOrder.DATE_ASC -> SortOrder.NAME_ASC
+                            SortOrder.NAME_ASC -> SortOrder.DATE_DESC
+                        }
+                        viewModel.onSortOrderChange(nextOrder)
+                    }) {
+                        Icon(Icons.Filled.List, contentDescription = null)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            when(sortOrder) {
+                                SortOrder.DATE_DESC -> "Récents"
+                                SortOrder.DATE_ASC -> "Anciens"
+                                SortOrder.NAME_ASC -> "Nom A-Z"
+                            }
+                        )
+                    }
+                }
+            }
+
             if (state.isLoading) {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
             } else if (state.error != null) {
-                Text("Error: ${state.error}", modifier = Modifier.align(Alignment.Center))
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("Error: ${state.error}")
+                }
             } else {
                 GarmentList(garments = state.garments, navController = navController)
             }

@@ -8,8 +8,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -21,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.giraso.shaza.domain.model.Rental
 import com.giraso.shaza.domain.model.RentalStatus
+import com.giraso.shaza.utils.CsvExporter
 import org.koin.androidx.compose.koinViewModel
 import java.text.SimpleDateFormat
 import java.util.*
@@ -31,8 +37,27 @@ fun RentalsScreen(
     viewModel: RentalsViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val searchQuery by viewModel.searchQuery.collectAsState()
+    val filterStatus by viewModel.filterStatus.collectAsState()
+    val sortOrder by viewModel.sortOrder.collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     Scaffold(
+        topBar = {
+            @OptIn(ExperimentalMaterial3Api::class)
+            CenterAlignedTopAppBar(
+                title = { Text("Locations") },
+                actions = {
+                    IconButton(onClick = { 
+                        if (state.rentals.isNotEmpty()) {
+                            CsvExporter.exportRentals(context, state.rentals)
+                        }
+                    }) {
+                        Icon(Icons.Default.Share, contentDescription = "Export CSV")
+                    }
+                }
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { navController.navigate("rentals/add") }
@@ -41,46 +66,128 @@ fun RentalsScreen(
             }
         }
     ) { padding ->
-        if (state.rentals.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(
-                        imageVector = Icons.Default.ShoppingCart,
-                        contentDescription = null,
-                        modifier = Modifier.size(64.dp),
-                        tint = MaterialTheme.colorScheme.outline
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        "Aucune location",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.outline
-                    )
-                }
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(state.rentals) { rental ->
-                    RentalItem(
-                        rental = rental,
-                        onClick = {
-                            // Navigate to return screen for active/overdue rentals
-                            if (rental.status == RentalStatus.ACTIVE || rental.status == RentalStatus.OVERDUE) {
-                                navController.navigate(com.giraso.shaza.ui.navigation.Screen.rentalReturn(rental.uuid))
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+             // Search and Filters
+            Column(modifier = Modifier.padding(16.dp)) {
+                // Search Bar
+                androidx.compose.material3.OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = viewModel::onSearchQueryChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Rechercher (Client)") },
+                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { viewModel.onSearchQueryChange("") }) {
+                                Icon(Icons.Filled.Clear, contentDescription = "Clear")
                             }
                         }
-                    )
+                    },
+                    singleLine = true
+                )
+                
+                Spacer(modifier = Modifier.height(8.dp))
+                
+                // Filters Row (Horizontal Scroll)
+                androidx.compose.foundation.lazy.LazyRow(
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    item {
+                        FilterChip(
+                            selected = filterStatus == null,
+                            onClick = { viewModel.onFilterStatusChange(null) },
+                            label = { Text("Tous") }
+                        )
+                    }
+                    com.giraso.shaza.domain.model.RentalStatus.values().forEach { status ->
+                        item {
+                            FilterChip(
+                                selected = filterStatus == status,
+                                onClick = { viewModel.onFilterStatusChange(status) },
+                                label = { 
+                                    Text(
+                                        when(status) {
+                                            com.giraso.shaza.domain.model.RentalStatus.ACTIVE -> "Actif"
+                                            com.giraso.shaza.domain.model.RentalStatus.OVERDUE -> "Retard"
+                                            com.giraso.shaza.domain.model.RentalStatus.CLOSED -> "Terminé"
+                                        }
+                                    ) 
+                                },
+                                leadingIcon = if (filterStatus == status) {
+                                    { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                                } else null
+                            )
+                        }
+                    }
+                }
+                
+                // Sort Toggle
+                androidx.compose.foundation.layout.Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    androidx.compose.material3.TextButton(onClick = {
+                        val nextOrder = when (sortOrder) {
+                            RentalSortOrder.DATE_DESC -> RentalSortOrder.DATE_ASC
+                            RentalSortOrder.DATE_ASC -> RentalSortOrder.DATE_DESC
+                        }
+                        viewModel.onSortOrderChange(nextOrder)
+                    }) {
+                        Icon(Icons.Filled.List, contentDescription = null)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            when(sortOrder) {
+                                RentalSortOrder.DATE_DESC -> "Récents"
+                                RentalSortOrder.DATE_ASC -> "Anciens"
+                            }
+                        )
+                    }
+                }
+            }
+
+            if (state.rentals.isEmpty() && searchQuery.isEmpty() && filterStatus == null) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            imageVector = Icons.Default.ShoppingCart,
+                            contentDescription = null,
+                            modifier = Modifier.size(64.dp),
+                            tint = MaterialTheme.colorScheme.outline
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            "Aucune location",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.outline
+                        )
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(state.rentals) { rental ->
+                        RentalItem(
+                            rental = rental,
+                            onClick = {
+                                // Navigate to return screen for active/overdue rentals
+                                if (rental.status == RentalStatus.ACTIVE || rental.status == RentalStatus.OVERDUE) {
+                                    navController.navigate(com.giraso.shaza.ui.navigation.Screen.rentalReturn(rental.uuid))
+                                }
+                            }
+                        )
+                    }
                 }
             }
         }

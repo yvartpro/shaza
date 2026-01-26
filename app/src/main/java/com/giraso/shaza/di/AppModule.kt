@@ -23,6 +23,7 @@ import com.giraso.shaza.ui.screens.rentals.RentalEditViewModel
 import com.giraso.shaza.ui.screens.rentals.RentalReturnViewModel
 import com.giraso.shaza.ui.screens.rentals.RentalsViewModel
 import com.giraso.shaza.utils.ToastViewModel
+import androidx.work.WorkManager
 import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.viewmodel.dsl.viewModel
 import org.koin.dsl.module
@@ -46,6 +47,7 @@ val appModule = module {
     single { provideHttpClient() }
     single { ShazaApiService(get(), "https://api.shaza.com") } // Placeholder URL
     single { com.giraso.shaza.utils.ImageCompressor() }
+    single { WorkManager.getInstance(androidContext()) }
     
     // Repositories
     single<GarmentRepository> { GarmentRepositoryImpl(get(), get()) }
@@ -63,7 +65,7 @@ val appModule = module {
     viewModel { (uuid: String) -> ClientEditViewModel(get(), uuid) }
     viewModel { RentalsViewModel(get()) }
     viewModel { RentalAddViewModel(get(), get(), get()) }
-    viewModel { (uuid: String) -> RentalEditViewModel(get(), uuid) }
+    viewModel { (uuid: String) -> RentalEditViewModel(get(), get(), uuid) }
     viewModel { (uuid: String) -> RentalReturnViewModel(get(), get(), uuid) }
-    viewModel { SettingsViewModel(androidContext(), androidx.work.WorkManager.getInstance(androidContext())) }
+    viewModel { SettingsViewModel(androidContext(), get()) }
 }

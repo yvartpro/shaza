@@ -1,5 +1,6 @@
 package com.giraso.shaza.ui.screens
 
+import android.annotation.SuppressLint
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.OneTimeWorkRequestBuilder
@@ -7,13 +8,17 @@ import androidx.work.WorkManager
 import com.giraso.shaza.worker.SyncWorker
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
+import androidx.lifecycle.SavedStateHandle
+import com.giraso.shaza.domain.repository.ClientRepository
+import com.giraso.shaza.domain.repository.RentalRepository
 
 class SettingsViewModel(
-    private val context: android.content.Context,
-    private val workManager: WorkManager
+  @SuppressLint("StaticFieldLeak") private val context: android.content.Context,
+  private val workManager: WorkManager
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsState())
@@ -23,7 +28,7 @@ class SettingsViewModel(
         loadLastSyncTime()
     }
 
-    private fun loadLastSyncTime() {
+    fun loadLastSyncTime() {
         // Load from SharedPreferences or database
         val prefs = context.getSharedPreferences("shaza_prefs", android.content.Context.MODE_PRIVATE)
         val lastSync = prefs.getLong("last_sync_time", 0)
