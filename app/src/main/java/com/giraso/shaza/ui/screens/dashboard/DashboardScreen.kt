@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -20,6 +21,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -27,6 +29,7 @@ import androidx.navigation.NavController
 import com.giraso.shaza.ui.components.ModernDashboard
 import com.giraso.shaza.ui.components.TopBar
 import org.koin.androidx.compose.koinViewModel
+import com.giraso.shaza.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,7 +41,7 @@ fun DashboardScreen(
   val colors = MaterialTheme.colorScheme
 
   Scaffold(
-    topBar = { TopBar(subTitle = "Gestion de location") }
+    topBar = { TopBar(subTitle = stringResource(R.string.location_manage)) }
   ) { padding ->
     Column(
       modifier = Modifier
@@ -50,7 +53,7 @@ fun DashboardScreen(
 
       // Welcome Section
       Text(
-        "Tableau de bord",
+        stringResource(R.string.dashboard),
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier.padding(bottom = 20.dp)
@@ -63,15 +66,15 @@ fun DashboardScreen(
 
       // Quick Actions Section
       Text(
-        "Actions rapides",
+        stringResource(R.string.quick_act),
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier.padding(bottom = 16.dp)
       )
 
       QuickActionItem(
-        title = "Nouveau vêtement",
-        description = "Ajouter une pièce au catalogue",
+        title = stringResource(R.string.new_cloth),
+        description = stringResource(R.string.add_piece_catalogue),
         icon = Icons.Default.Add,
         backgroundColor = colors.primaryContainer.copy(alpha = 0.4f),
         iconColor = colors.primary,
@@ -81,8 +84,8 @@ fun DashboardScreen(
       Spacer(modifier = Modifier.height(12.dp))
 
       QuickActionItem(
-        title = "Nouvelle location",
-        description = "Enregistrer une sortie client",
+        title = stringResource(R.string.new_loc),
+        description = stringResource(R.string.add_loc),
         icon = Icons.Default.ShoppingCart,
         backgroundColor = colors.secondaryContainer.copy(alpha = 0.4f),
         iconColor = colors.secondary,
@@ -92,8 +95,8 @@ fun DashboardScreen(
       Spacer(modifier = Modifier.height(12.dp))
 
       QuickActionItem(
-        title = "Nouveau client",
-        description = "Ajouter un profil client",
+        title = stringResource(R.string.new_client),
+        description = stringResource(R.string.add_client),
         icon = Icons.Default.Person,
         backgroundColor = colors.tertiaryContainer.copy(alpha = 0.4f),
         iconColor = colors.tertiary,
@@ -101,55 +104,6 @@ fun DashboardScreen(
       )
 
       Spacer(modifier = Modifier.height(24.dp))
-    }
-  }
-}
-
-@Composable
-fun StatCard(
-  title: String,
-  value: String,
-  icon: ImageVector,
-  gradient: Brush,
-  modifier: Modifier = Modifier
-) {
-  Surface(
-    modifier = modifier
-      .shadow(elevation = 8.dp, shape = RoundedCornerShape(24.dp), ambientColor = Color.Black.copy(0.1f)),
-    shape = RoundedCornerShape(24.dp),
-    color = Color.White
-  ) {
-    Box(
-      modifier = Modifier
-        .background(gradient)
-        .padding(20.dp)
-    ) {
-      Column {
-        Icon(
-          imageVector = icon,
-          contentDescription = null,
-          tint = Color.White,
-          modifier = Modifier
-            .size(28.dp)
-            .background(Color.White.copy(alpha = 0.2f), CircleShape)
-            .padding(4.dp)
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-          text = value,
-          style = MaterialTheme.typography.headlineLarge,
-          fontWeight = FontWeight.Bold,
-          color = Color.White
-        )
-
-        Text(
-          text = title,
-          style = MaterialTheme.typography.labelLarge,
-          color = Color.White.copy(alpha = 0.8f)
-        )
-      }
     }
   }
 }
@@ -166,7 +120,7 @@ fun QuickActionItem(
   Surface(
     onClick = onClick,
     modifier = Modifier.fillMaxWidth(),
-    shape = RoundedCornerShape(24.dp),
+    shape = RoundedCornerShape(16.dp),
     color = MaterialTheme.colorScheme.surface,
     tonalElevation = 2.dp,
     border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.05f))
@@ -207,7 +161,7 @@ fun QuickActionItem(
       }
 
       Icon(
-        imageVector = Icons.Default.KeyboardArrowRight,
+        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
       )

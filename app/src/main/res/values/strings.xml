@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">Shaza</string>
+    <string name="new_cloth">Nouveau vêtement</string>
+    <string name="add_piece_catalogue">Ajouter une pièce au catalogue</string>
+    <string name="new_loc">Nouvelle location</string>
+    <string name="add_loc">Enregistrer une sortie client</string>
+    <string name="new_client">Nouveau client</string>
+    <string name="add_client">Ajouter un profil client</string>
+    <string name="quick_act">Actions rapides</string>
+    <string name="dashboard">Tableau de bord</string>
+    <string name="location_manage">Gestion de location</string>
 </resources>
