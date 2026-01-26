@@ -15,31 +15,31 @@ import com.giraso.shaza.worker.SyncWorker
 import java.util.concurrent.TimeUnit
 
 class ShazaApplication : Application() {
-    override fun onCreate() {
-        super.onCreate()
-        
-        startKoin {
-            androidLogger()
-            androidContext(this@ShazaApplication)
-            modules(appModule)
-        }
-        
-        setupSyncWorker()
+  override fun onCreate() {
+    super.onCreate()
+
+    startKoin {
+      androidLogger()
+      androidContext(this@ShazaApplication)
+      modules(appModule)
     }
+
+    setupSyncWorker()
+  }
     
     private fun setupSyncWorker() {
-        val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .build()
-            
-        val request = PeriodicWorkRequestBuilder<SyncWorker>(15, TimeUnit.MINUTES)
-            .setConstraints(constraints)
-            .build()
-            
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-            "ShazaSync",
-            ExistingPeriodicWorkPolicy.KEEP,
-            request
-        )
+      val constraints = Constraints.Builder()
+        .setRequiredNetworkType(NetworkType.CONNECTED)
+        .build()
+
+      val request = PeriodicWorkRequestBuilder<SyncWorker>(15, TimeUnit.MINUTES)
+        .setConstraints(constraints)
+        .build()
+
+      WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+        "ShazaSync",
+        ExistingPeriodicWorkPolicy.KEEP,
+        request
+      )
     }
 }
