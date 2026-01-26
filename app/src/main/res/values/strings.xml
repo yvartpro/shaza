@@ -9,4 +9,8 @@
     <string name="quick_act">Actions rapides</string>
     <string name="dashboard">Tableau de bord</string>
     <string name="location_manage">Gestion de location</string>
+    <string name="clothes">Vêtements</string>
+    <string name="locations">Locations</string>
+    <string name="clients">Clients</string>
+    <string name="overdue">En retard</string>
 </resources>

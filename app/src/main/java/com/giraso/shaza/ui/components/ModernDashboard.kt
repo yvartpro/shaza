@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -29,10 +28,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.giraso.shaza.ui.screens.dashboard.DashboardState
+import com.giraso.shaza.R
 
 @Composable
 fun ModernDashboard(state: DashboardState) {
@@ -42,7 +43,7 @@ fun ModernDashboard(state: DashboardState) {
     modifier = Modifier
       .fillMaxWidth()
       .padding(16.dp),
-    verticalArrangement = Arrangement.spacedBy(16.dp) // Increased gap for breathable UI
+    verticalArrangement = Arrangement.spacedBy(16.dp)
   ) {
     // TOP ROW: Primary Business Metrics
     Row(
@@ -50,15 +51,15 @@ fun ModernDashboard(state: DashboardState) {
       horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
       BentoStatCard(
-        title = "Vêtements",
+        title = stringResource(R.string.clothes),
         value = state.totalGarments.toString(),
         icon = Icons.Default.ShoppingCart,
         mainColor = colors.primary,
-        modifier = Modifier.weight(1.2f) // Prominent card
+        modifier = Modifier.weight(1.2f)
       )
 
       BentoStatCard(
-        title = "Locations",
+        title = stringResource(R.string.locations),
         value = state.activeRentals.toString(),
         icon = Icons.Default.DateRange,
         mainColor = colors.secondary,
@@ -72,7 +73,7 @@ fun ModernDashboard(state: DashboardState) {
       horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
       BentoStatCard(
-        title = "Clients",
+        title = stringResource(R.string.clients),
         value = state.clientsCount.toString(),
         icon = Icons.Default.Person,
         mainColor = colors.tertiary,
@@ -81,7 +82,7 @@ fun ModernDashboard(state: DashboardState) {
 
       val warningColor = if (state.overDueRentals > 0) colors.error else colors.outline
       BentoStatCard(
-        title = "En retard",
+        title = stringResource(R.string.overdue),
         value = state.overDueRentals.toString(),
         icon = Icons.Default.Warning,
         mainColor = warningColor,
