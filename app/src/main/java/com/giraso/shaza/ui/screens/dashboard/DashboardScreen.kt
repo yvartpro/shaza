@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.giraso.shaza.ui.components.TopBar
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -36,29 +37,7 @@ fun DashboardScreen(
     val colors = MaterialTheme.colorScheme
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { 
-                    Column {
-                        Text(
-                            "Shaza",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = colors.primary
-                        )
-                        Text(
-                            "Gestion de Location",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.onSurface.copy(alpha = 0.6f)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.largeTopAppBarColors(
-                    containerColor = colors.background,
-                    scrolledContainerColor = colors.surfaceColorAtElevation(3.dp)
-                )
-            )
-        }
+        topBar = { TopBar(subTitle = "Gestion de location") }
     ) { padding ->
         Column(
             modifier = Modifier

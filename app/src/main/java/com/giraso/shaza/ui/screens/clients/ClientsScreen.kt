@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.giraso.shaza.domain.model.Client
+import com.giraso.shaza.ui.components.TopBar
 import com.giraso.shaza.utils.CsvExporter
 import org.koin.androidx.compose.koinViewModel
 
@@ -37,18 +38,15 @@ fun ClientsScreen(
 
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Clients", style = MaterialTheme.typography.titleLarge) },
-                actions = {
-                    IconButton(onClick = { 
-                        if (state.clients.isNotEmpty()) {
-                            CsvExporter.exportClients(context, state.clients)
-                        }
-                    }) {
-                        Icon(Icons.Default.Share, contentDescription = "Export CSV")
-                    }
-                }
-            )
+          TopBar(subTitle = "Clients") {
+            IconButton(onClick = {
+              if (state.clients.isNotEmpty()) {
+                CsvExporter.exportClients(context, state.clients)
+              }
+            }) {
+              Icon(Icons.Default.Share, contentDescription = "Export CSV")
+            }
+          }
         },
         floatingActionButton = {
             FloatingActionButton(

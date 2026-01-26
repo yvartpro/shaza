@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.giraso.shaza.domain.model.Rental
 import com.giraso.shaza.domain.model.RentalStatus
+import com.giraso.shaza.ui.components.TopBar
 import com.giraso.shaza.utils.CsvExporter
 import org.koin.androidx.compose.koinViewModel
 import java.text.SimpleDateFormat
@@ -42,18 +43,15 @@ fun RentalsScreen(
 
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Locations", style = MaterialTheme.typography.titleLarge) },
-                actions = {
-                    IconButton(onClick = { 
-                        if (state.rentals.isNotEmpty()) {
-                            CsvExporter.exportRentals(context, state.rentals)
-                        }
-                    }) {
-                        Icon(Icons.Default.Share, contentDescription = "Export CSV")
-                    }
-                }
-            )
+          TopBar(subTitle = "Locations") {
+            IconButton(onClick = {
+              if (state.rentals.isNotEmpty()) {
+                CsvExporter.exportRentals(context, state.rentals)
+              }
+            }) {
+              Icon(Icons.Default.Share, contentDescription = "Export CSV")
+            }
+          }
         },
         floatingActionButton = {
             FloatingActionButton(

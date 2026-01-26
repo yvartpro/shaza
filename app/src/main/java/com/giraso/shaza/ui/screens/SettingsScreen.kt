@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.giraso.shaza.BuildConfig
+import com.giraso.shaza.ui.components.TopBar
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -26,11 +27,7 @@ fun SettingsScreen(
     val colors = MaterialTheme.colorScheme
 
     Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Paramètres", style = MaterialTheme.typography.titleLarge) }
-            )
-        }
+        topBar = { TopBar("Paramètres") }
     ) { padding ->
         Column(
             modifier = Modifier

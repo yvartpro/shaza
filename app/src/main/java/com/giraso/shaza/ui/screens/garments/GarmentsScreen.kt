@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.giraso.shaza.domain.model.Garment
 import com.giraso.shaza.domain.model.GarmentStatus
+import com.giraso.shaza.ui.components.TopBar
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,14 +38,11 @@ fun GarmentsScreen(
 
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Garde-robe", style = MaterialTheme.typography.titleLarge) },
-                actions = {
-                    IconButton(onClick = { /* Sort logic */ }) {
-                        Icon(Icons.Default.List, contentDescription = "Sort")
-                    }
-                }
-            )
+          TopBar(subTitle = "Garde-robe") {
+            IconButton(onClick = { /* Sort logic */ }) {
+              Icon(Icons.Default.List, contentDescription = "Sort")
+            }
+          }
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
