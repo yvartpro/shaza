@@ -58,7 +58,7 @@ fun ShazaNavGraph(navController: NavHostController) {
             arguments = listOf(navArgument("uuid") { type = NavType.StringType })
         ) { backStackEntry ->
             val uuid = backStackEntry.arguments?.getString("uuid") ?: ""
-            com.giraso.shaza.ui.screens.clients.ClientEditScreen(
+            com.giraso.shaza.ui.screens.clients.ClientDetailsScreen(
                 navController = navController,
                 clientUuid = uuid
             )
